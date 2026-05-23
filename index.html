@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MuGöl Renk Paleti</title>
+    <!-- Google Fonts: Nunito -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Renk tekerleği için iro.js kütüphanesi -->
+    <script src="https://cdn.jsdelivr.net/npm/@jaames/iro@5"></script>
+    <style>
+        :root {
+            --bg-color: #f4f5f7;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --input-bg: #f8fafc;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        /* Başlık Alanı */
+        .app-header {
+            text-align: center;
+            margin-bottom: 30px;
+            width: 100%;
+        }
+
+        .app-header h1 {
+            font-size: 38px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #4f46e5, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+            letter-spacing: -1px;
+        }
+
+        .app-header p {
+            color: var(--text-muted);
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            max-width: 1050px;
+            width: 100%;
+            border-radius: 28px;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+            display: flex;
+            flex-wrap: wrap;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        /* Sol Kısım - Renk Seçici */
+        .picker-section {
+            flex: 1;
+            min-width: 340px;
+            width: 100%;
+            padding: 40px;
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .top-controls {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text-main);
+            white-space: nowrap;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .btn-action:hover {
+            background-color: var(--border-color);
+            transform: translateY(-2px);
+        }
+
+        .btn-action.primary-btn {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .btn-action.primary-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        #colorWheel {
+            margin-bottom: 35px;
+            display: flex;
+            justify-content: center;
+            width: 100%;
+        }
+
+        /* Değerler ve Giriş Alanı */
+        .values-section {
+            width: 100%;
+        }
+
+        .hex-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            width: 100%;
+        }
+
+        .hex-input-wrapper {
+            flex: 1;
+            min-width: 0;
+            background-color: var(--input-bg);
+            padding: 12px 18px;
+            border-radius: 16px;
+            border: 2px solid transparent;
+            transition: border-color 0.2s;
+        }
+
+        .hex-input-wrapper:focus-within {
+            border-color: var(--primary);
+        }
+
+        .hex-input-wrapper label {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            font-weight: 700;
+            display: block;
+        }
+
+        .hex-input-wrapper input {
+            border: none;
+            background: transparent;
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-main);
+            outline: none;
+            width: 100%;
+            text-transform: uppercase;
+        }
+
+        .color-preview {
+            width: 70px;
+            min-width: 70px;
+            height: 70px;
+            border-radius: 16px;
+            background-color: #B0F50F;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1), 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .grid-values {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .val-box {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 12px 14px;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            overflow: hidden;
+        }
+
+        .val-box:hover {
+            background-color: var(--input-bg);
+            border-color: #cbd5e1;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+
+        .val-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .val-text {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .contrast-checker {
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 16px;
+            text-align: center;
+            font-weight: 800;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        /* YENİ: Renk Körlüğü Simülasyonu */
+        .color-blind-title {
+            font-size: 14px;
+            font-weight: 700;
+            margin: 25px 0 10px 0;
+            color: var(--text-main);
+        }
+
+        .color-blind-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .cb-box {
+            background-color: var(--input-bg);
+            padding: 8px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .cb-color {
+            width: 100%;
+            height: 30px;
+            border-radius: 6px;
+            margin-bottom: 6px;
+        }
+
+        .cb-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        /* Sağ Kısım - Paletler */
+        .palette-section {
+            flex: 1.2;
+            min-width: 340px;
+            width: 100%;
+            padding: 40px;
+            background-color: #fafbfc;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .palette-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .palette-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text-main);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .palette-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .harmony-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .palette-color {
+            aspect-ratio: 1;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .palette-color:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        .palette-color span {
+            opacity: 0;
+            font-size: 11px;
+            font-weight: 800;
+            transition: opacity 0.2s;
+            color: white;
+            pointer-events: none;
+            background: rgba(0,0,0,0.5);
+            padding: 4px 6px;
+            border-radius: 8px;
+            backdrop-filter: blur(2px);
+        }
+
+        .palette-color:hover span {
+            opacity: 1;
+        }
+
+        /* YENİ: Degrade (Gradient) Önizleme */
+        .gradient-preview-box {
+            width: 100%;
+            height: 80px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        .gradient-preview-box:hover {
+            transform: scale(1.02);
+        }
+
+        .gradient-preview-box span {
+            background: rgba(255, 255, 255, 0.8);
+            color: #000;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 800;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .gradient-preview-box:hover span {
+            opacity: 1;
+        }
+
+        /* Favoriler Bölümü */
+        .favorites-container {
+            margin-top: auto;
+            border-top: 2px dashed var(--border-color);
+            padding-top: 25px;
+        }
+
+        .clear-fav {
+            font-size: 13px;
+            color: #ef4444;
+            cursor: pointer;
+            font-weight: 700;
+            text-decoration: underline;
+        }
+
+        #favoritesGrid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        #favoritesGrid .palette-color {
+            width: 45px;
+            height: 45px;
+            border-radius: 10px;
+        }
+
+        .empty-fav {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-style: italic;
+        }
+
+        /* YENİ: Tam Ekran Önizleme Overlay */
+        #fullscreenPreview {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: 9999;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            cursor: pointer;
+        }
+
+        #fullscreenPreview.active {
+            display: flex;
+        }
+
+        #fullscreenPreview p {
+            background: rgba(0,0,0,0.6);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: 700;
+            pointer-events: none;
+        }
+
+        /* Toast Mesajı */
+        .toast {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background-color: #1e293b;
+            color: white;
+            padding: 14px 28px;
+            border-radius: 100px;
+            font-size: 15px;
+            font-weight: 700;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            z-index: 10000;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* MOBİL UYARLAMA */
+        @media (max-width: 800px) {
+            body { padding: 20px 15px; }
+            .app-header h1 { font-size: 30px; }
+            .container { flex-direction: column; }
+            .picker-section {
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                padding: 25px 20px;
+                min-width: 100%;
+            }
+            .palette-section { padding: 25px 20px; min-width: 100%; }
+            .hex-input-wrapper input { font-size: 20px; }
+            .palette-color span { font-size: 10px; }
+            .top-controls { justify-content: center; }
+        }
+
+        @media (max-width: 400px) {
+            .grid-values { grid-template-columns: 1fr; gap: 10px; }
+            .button-group { justify-content: center; width: 100%; }
+            .color-blind-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Üst Başlık -->
+    <header class="app-header">
+        <h1>MuGöl Renk Paleti</h1>
+        <p>Profesyonel renk seçimi, uyum ve palet üretimi</p>
+    </header>
+
+    <div class="container">
+        <!-- SOL: Renk Tekerleği ve Değerler -->
+        <div class="picker-section">
+            <div class="top-controls">
+                <h2 class="section-title">Renk Seçici</h2>
+                <div class="button-group">
+                    <!-- YENİ: Tam Ekran Test Butonu -->
+                    <button class="btn-action" id="testBgBtn" title="Rengi tam ekranda gör">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                    </button>
+                    <button class="btn-action primary-btn" id="favBtn">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                        Kaydet
+                    </button>
+                    <button class="btn-action" id="randomBtn">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+                    </button>
+                </div>
+            </div>
+            
+            <div id="colorWheel"></div>
+
+            <div class="values-section">
+                <div class="hex-row">
+                    <div class="hex-input-wrapper">
+                        <label>HEX KODU</label>
+                        <input type="text" id="hexInput" value="#B0F50F" maxlength="7">
+                    </div>
+                    <div class="color-preview" id="colorPreview"></div>
+                </div>
+
+                <div class="grid-values">
+                    <div class="val-box" onclick="copyText(document.getElementById('rgbVal').innerText, 'RGB')">
+                        <div class="val-label">RGB</div>
+                        <div class="val-text" id="rgbVal">176, 245, 15</div>
+                    </div>
+                    <div class="val-box" onclick="copyText(document.getElementById('hslVal').innerText, 'HSL')">
+                        <div class="val-label">HSL</div>
+                        <div class="val-text" id="hslVal">78, 92%, 51%</div>
+                    </div>
+                    <div class="val-box" onclick="copyText(document.getElementById('hsbVal').innerText, 'HSB')">
+                        <div class="val-label">HSB</div>
+                        <div class="val-text" id="hsbVal">78, 93%, 96%</div>
+                    </div>
+                    <div class="val-box" onclick="copyText(document.getElementById('cmykVal').innerText, 'CMYK')">
+                        <div class="val-label">CMYK</div>
+                        <div class="val-text" id="cmykVal">28, 0, 93, 3</div>
+                    </div>
+                </div>
+
+                <!-- Okunabilirlik Testi -->
+                <div class="contrast-checker" id="contrastBox">
+                    Metin Okunabilirlik Testi
+                </div>
+
+                <!-- YENİ: Renk Körlüğü Simülasyonu -->
+                <div class="color-blind-title">Renk Körlüğü Görünümü</div>
+                <div class="color-blind-grid">
+                    <div class="cb-box">
+                        <div class="cb-color" id="cbProtanopia"></div>
+                        <div class="cb-label">Protanopia</div>
+                    </div>
+                    <div class="cb-box">
+                        <div class="cb-color" id="cbDeuteranopia"></div>
+                        <div class="cb-label">Deuteranopia</div>
+                    </div>
+                    <div class="cb-box">
+                        <div class="cb-color" id="cbTritanopia"></div>
+                        <div class="cb-label">Tritanopia</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SAĞ: Otomatik Paletler, Gradient ve Uyumlu Renkler -->
+        <div class="palette-section">
+            <div class="palette-header-row">
+                <h3 class="palette-title">Açık & Koyu Tonlar</h3>
+                <button class="btn-action" id="cssExportBtn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                    CSS İndir
+                </button>
+            </div>
+            
+            <div class="palette-grid" id="tintsGrid"></div>
+            <div class="palette-grid" id="shadesGrid" style="margin-bottom: 25px;"></div>
+
+            <!-- YENİ: Gradient (Degrade) Önizleme -->
+            <h3 class="palette-title" style="margin-bottom: 12px;">Degrade (Gradient) Uyumu</h3>
+            <div class="gradient-preview-box" id="gradientPreview">
+                <span>CSS Kopyala</span>
+            </div>
+
+            <h3 class="palette-title" style="margin-bottom: 12px;">Uyumlu Renkler</h3>
+            <div class="harmony-grid" id="harmonyGrid"></div>
+
+            <!-- Favori Renkler -->
+            <div class="favorites-container">
+                <div class="palette-header-row" style="margin-bottom: 15px;">
+                    <h3 class="palette-title" style="margin:0;">Favori Renklerim</h3>
+                    <span class="clear-fav" id="clearFavBtn">Tümünü Temizle</span>
+                </div>
+                <div id="favoritesGrid">
+                    <!-- Javascript ile doldurulacak -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tam Ekran Önizleme -->
+    <div id="fullscreenPreview">
+        <p>Çıkmak için ekrana tıklayın</p>
+    </div>
+
+    <div class="toast" id="toast">Kopyalandı!</div>
+
+    <script>
+        // DOM Elementleri
+        const hexInput = document.getElementById('hexInput');
+        const colorPreview = document.getElementById('colorPreview');
+        const rgbVal = document.getElementById('rgbVal');
+        const hslVal = document.getElementById('hslVal');
+        const hsbVal = document.getElementById('hsbVal');
+        const cmykVal = document.getElementById('cmykVal');
+        const tintsGrid = document.getElementById('tintsGrid');
+        const shadesGrid = document.getElementById('shadesGrid');
+        const harmonyGrid = document.getElementById('harmonyGrid');
+        const contrastBox = document.getElementById('contrastBox');
+        
+        // Yeni Elementler
+        const gradientPreview = document.getElementById('gradientPreview');
+        const cbProtanopia = document.getElementById('cbProtanopia');
+        const cbDeuteranopia = document.getElementById('cbDeuteranopia');
+        const cbTritanopia = document.getElementById('cbTritanopia');
+        const testBgBtn = document.getElementById('testBgBtn');
+        const fullscreenPreview = document.getElementById('fullscreenPreview');
+        
+        // Butonlar
+        const randomBtn = document.getElementById('randomBtn');
+        const favBtn = document.getElementById('favBtn');
+        const favoritesGrid = document.getElementById('favoritesGrid');
+        const clearFavBtn = document.getElementById('clearFavBtn');
+        const cssExportBtn = document.getElementById('cssExportBtn');
+
+        // iro.js Renk Seçici Kurulumu
+        let wheelWidth = window.innerWidth > 400 ? 260 : 220;
+
+        var colorPicker = new iro.ColorPicker("#colorWheel", {
+            width: wheelWidth,
+            color: "#B0F50F",
+            borderWidth: 0,
+            wheelLightness: true,
+            layout: [
+                { component: iro.ui.Wheel },
+                { component: iro.ui.Slider, options: { sliderType: 'value', marginTop: 25, borderWidth: 1, borderColor: "#e2e8f0" } }
+            ]
+        });
+
+        // Yardımcı Fonksiyonlar
+        function rgbToCmyk(r, g, b) {
+            let c = 1 - (r / 255); let m = 1 - (g / 255); let y = 1 - (b / 255);
+            let k = Math.min(c, Math.min(m, y));
+            if (k === 1) return { c: 0, m: 0, y: 0, k: 100 };
+            c = Math.round(((c - k) / (1 - k)) * 100);
+            m = Math.round(((m - k) / (1 - k)) * 100);
+            y = Math.round(((y - k) / (1 - k)) * 100);
+            k = Math.round(k * 100);
+            return { c, m, y, k };
+        }
+
+        function hslToHex(h, s, l) {
+            l /= 100;
+            const a = s * Math.min(l, 1 - l) / 100;
+            const f = n => {
+                const k = (n + h / 30) % 12;
+                const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+                return Math.round(255 * color).toString(16).padStart(2, '0');
+            };
+            return `#${f(0)}${f(8)}${f(4)}`;
+        }
+
+        function getContrastYIQ(hexcolor){
+            hexcolor = hexcolor.replace("#", "");
+            var r = parseInt(hexcolor.substr(0,2),16);
+            var g = parseInt(hexcolor.substr(2,2),16);
+            var b = parseInt(hexcolor.substr(4,2),16);
+            var yiq = ((r*299)+(g*587)+(b*114))/1000;
+            return (yiq >= 128) ? 'black' : 'white';
+        }
+
+        function clamp(val) { return Math.min(255, Math.max(0, Math.round(val))); }
+        function rgbToHexStr(r, g, b) {
+            return "#" + (1 << 24 | r << 16 | g << 8 | b).toString(16).slice(1).toUpperCase();
+        }
+
+        // Renk Körlüğü Hesaplama (Simülasyon Matrisleri)
+        function updateColorBlindness(r, g, b) {
+            // Protanopia (Kırmızı körlüğü)
+            let pR = clamp(0.567*r + 0.433*g);
+            let pG = clamp(0.558*r + 0.442*g);
+            let pB = clamp(0.242*g + 0.758*b);
+            cbProtanopia.style.backgroundColor = rgbToHexStr(pR, pG, pB);
+
+            // Deuteranopia (Yeşil körlüğü)
+            let dR = clamp(0.625*r + 0.375*g);
+            let dG = clamp(0.7*r + 0.3*g);
+            let dB = clamp(0.3*g + 0.7*b);
+            cbDeuteranopia.style.backgroundColor = rgbToHexStr(dR, dG, dB);
+
+            // Tritanopia (Mavi körlüğü)
+            let tR = clamp(0.95*r + 0.05*g);
+            let tG = clamp(0.433*r + 0.567*g);
+            let tB = clamp(0.475*g + 0.525*b);
+            cbTritanopia.style.backgroundColor = rgbToHexStr(tR, tG, tB);
+        }
+
+        // Ana UI Güncelleyici
+        function updateUI(color) {
+            const hex = color.hexString.toUpperCase();
+            
+            if (document.activeElement !== hexInput) { hexInput.value = hex; }
+            colorPreview.style.backgroundColor = hex;
+
+            rgbVal.innerText = `${color.rgb.r}, ${color.rgb.g}, ${color.rgb.b}`;
+            hslVal.innerText = `${Math.round(color.hsl.h)}, ${Math.round(color.hsl.s)}%, ${Math.round(color.hsl.l)}%`;
+            hsbVal.innerText = `${Math.round(color.hsv.h)}, ${Math.round(color.hsv.s)}%, ${Math.round(color.hsv.v)}%`;
+
+            const cmyk = rgbToCmyk(color.rgb.r, color.rgb.g, color.rgb.b);
+            cmykVal.innerText = `${cmyk.c}, ${cmyk.m}, ${cmyk.y}, ${cmyk.k}`;
+
+            const textColor = getContrastYIQ(hex);
+            contrastBox.style.backgroundColor = hex;
+            contrastBox.style.color = textColor;
+            contrastBox.innerText = textColor === 'black' ? 'Bu renkte SİYAH metin iyi okunur' : 'Bu renkte BEYAZ metin iyi okunur';
+
+            updateColorBlindness(color.rgb.r, color.rgb.g, color.rgb.b);
+            generatePalette(color.hsl);
+            generateHarmonies(color.hsl, hex);
+        }
+
+        function generatePalette(hsl) {
+            tintsGrid.innerHTML = ''; shadesGrid.innerHTML = '';
+            for (let i = 1; i <= 5; i++) {
+                let lTint = hsl.l + ((100 - hsl.l) / 6) * i;
+                createPaletteBox(tintsGrid, hslToHex(hsl.h, hsl.s, lTint));
+                let lShade = hsl.l - (hsl.l / 6) * i;
+                createPaletteBox(shadesGrid, hslToHex(hsl.h, hsl.s, lShade));
+            }
+        }
+
+        function generateHarmonies(hsl, baseHex) {
+            harmonyGrid.innerHTML = '';
+            let compH = (hsl.h + 180) % 360;
+            let compHex = hslToHex(compH, hsl.s, hsl.l);
+            createPaletteBox(harmonyGrid, compHex, "Zıt");
+
+            let anaH1 = (hsl.h + 35) % 360;
+            let ana1Hex = hslToHex(anaH1, hsl.s, hsl.l);
+            createPaletteBox(harmonyGrid, ana1Hex, "Benzer 1");
+
+            let anaH2 = (hsl.h - 35 + 360) % 360;
+            createPaletteBox(harmonyGrid, hslToHex(anaH2, hsl.s, hsl.l), "Benzer 2");
+
+            // YENİ: Gradient Güncellemesi (Ana renk ve Benzer Renk arası)
+            let gradCss = `linear-gradient(135deg, ${baseHex}, ${ana1Hex})`;
+            gradientPreview.style.background = gradCss;
+            gradientPreview.onclick = () => {
+                navigator.clipboard.writeText(`background: ${gradCss};`);
+                showToast("Gradient CSS Kopyalandı!");
+            };
+        }
+
+        function createPaletteBox(container, color, customText = null) {
+            const div = document.createElement('div');
+            div.className = 'palette-color';
+            div.style.backgroundColor = color;
+            const textColor = getContrastYIQ(color);
+            const span = document.createElement('span');
+            span.innerText = customText ? customText : color.toUpperCase();
+            span.style.color = textColor === 'black' ? '#000' : '#fff';
+            span.style.background = textColor === 'black' ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.5)';
+            div.appendChild(span);
+            div.onclick = () => copyText(color.toUpperCase(), 'HEX');
+            container.appendChild(div);
+        }
+
+        // LocalStorage ve Favoriler İşlemleri
+        let favorites = JSON.parse(localStorage.getItem('mugol_favs')) || [];
+
+        function renderFavorites() {
+            favoritesGrid.innerHTML = '';
+            if (favorites.length === 0) {
+                favoritesGrid.innerHTML = '<span class="empty-fav">Henüz favori renginiz yok. Rengi seçip "Kaydet"e basın.</span>';
+                return;
+            }
+            favorites.forEach(color => {
+                const div = document.createElement('div');
+                div.className = 'palette-color';
+                div.style.backgroundColor = color;
+                div.title = "Seçmek için tıkla";
+                div.onclick = () => {
+                    colorPicker.color.hexString = color;
+                    showToast(`${color} Yüklendi!`);
+                };
+                favoritesGrid.appendChild(div);
+            });
+        }
+
+        favBtn.addEventListener('click', () => {
+            let hex = colorPicker.color.hexString.toUpperCase();
+            if (!favorites.includes(hex)) {
+                favorites.push(hex);
+                localStorage.setItem('mugol_favs', JSON.stringify(favorites));
+                renderFavorites();
+                showToast(`Favorilere Eklendi: ${hex}`);
+            } else {
+                showToast("Bu renk zaten favorilerde!");
+            }
+        });
+
+        clearFavBtn.addEventListener('click', () => {
+            if(confirm("Tüm favori renkleriniz silinecek. Emin misiniz?")) {
+                favorites = [];
+                localStorage.removeItem('mugol_favs');
+                renderFavorites();
+                showToast("Favoriler temizlendi!");
+            }
+        });
+
+        cssExportBtn.addEventListener('click', () => {
+            const hex = colorPicker.color.hexString.toUpperCase();
+            const hsl = colorPicker.color.hsl;
+            const comp = hslToHex((hsl.h + 180) % 360, hsl.s, hsl.l).toUpperCase();
+            let cssCode = `:root {\n  --primary-color: ${hex};\n  --complementary: ${comp};\n`;
+            let light = hslToHex(hsl.h, hsl.s, hsl.l + ((100 - hsl.l) / 6) * 5).toUpperCase();
+            cssCode += `  --primary-light: ${light};\n`;
+            let dark = hslToHex(hsl.h, hsl.s, hsl.l - (hsl.l / 6) * 5).toUpperCase();
+            cssCode += `  --primary-dark: ${dark};\n}`;
+            navigator.clipboard.writeText(cssCode);
+            showToast("CSS Değişkenleri Kopyalandı!");
+        });
+
+        // YENİ: Tam Ekran Test Butonu İşlevi
+        testBgBtn.addEventListener('click', () => {
+            const hex = colorPicker.color.hexString;
+            fullscreenPreview.style.backgroundColor = hex;
+            fullscreenPreview.classList.add('active');
+        });
+
+        fullscreenPreview.addEventListener('click', () => {
+            fullscreenPreview.classList.remove('active');
+        });
+
+        function copyText(text, type) {
+            navigator.clipboard.writeText(text);
+            showToast(`${type} Kopyalandı: ${text}`);
+        }
+
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.innerText = message;
+            toast.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => { toast.classList.remove('show'); }, 2500);
+        }
+
+        // Event Listeners
+        colorPicker.on('color:change', updateUI);
+
+        hexInput.addEventListener('input', (e) => {
+            let val = e.target.value;
+            if (val.length === 7 && val.startsWith('#')) { colorPicker.color.hexString = val; } 
+            else if (val.length === 6 && !val.startsWith('#')) { colorPicker.color.hexString = '#' + val; }
+        });
+
+        randomBtn.addEventListener('click', () => {
+            const randomHex = '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
+            colorPicker.color.hexString = randomHex;
+        });
+
+        updateUI(colorPicker.color);
+        renderFavorites();
+
+    </script>
+</body>
+</html>
